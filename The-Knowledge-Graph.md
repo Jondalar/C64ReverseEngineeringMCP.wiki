@@ -1,7 +1,7 @@
 # The Knowledge Graph
 
 Every reverse-engineering session ends the same way: somebody knows things that
-nobody can look up. The graph is where those things go. (Specs 817–826)
+nobody can look up. The graph is where those things go.
 
 ## The problem it solves
 
@@ -37,7 +37,7 @@ Three properties do most of the work.
 c64:io:d018                          the VIC's memory control register
 c64:rom:ffd2                         the KERNAL's CHROUT
 myproj:ram/engine_0200:routine:1dd2  a routine in that payload
-myproj:crt/07:routine:8000           code in cartridge bank 7
+myproj:crt/ef-port/07:routine:8000   code in bank 7 of the cartridge "ef-port"
 ```
 
 Because the id is derived, re-running the analysis lands on exactly the same
@@ -46,8 +46,9 @@ routine cannot disagree about which row it is.
 
 **Banking is part of identity.** On a C64 the address `$8000` is not
 a place — it is a place *and* a configuration. The id names where the bytes
-live: `ram/<artifact>`, `crt/<bank>`, `drv/<artifact>`. A cartridge with sixty
-banks has sixty different `$8000`s and the graph never confuses them.
+live: `ram/<artifact>`, `crt/<cart>/<bank>`, `drv/<artifact>`. A cartridge with
+sixty banks has sixty different `$8000`s, and a project with two cartridges has two
+bank 0s: the graph never confuses them.
 
 **There are two layers, and re-analysis cannot touch the human one.** Everything
 a producer derives is the `generated` layer; everything a person asserts is the
@@ -84,10 +85,11 @@ A disassembly answers "what is at this address". These are the other questions:
 
 ## How you use it
 
-Five tools on the MCP surface: `graph_overview` for the shape of a
+Six tools on the MCP surface: `graph_overview` for the shape of a
 project, `graph_find` to search, `graph_node` for one thing and everything known
-about it, `graph_edges` for what reaches it or what it reaches, and `graph_path`
-for how two things are connected.
+about it, `graph_edges` for what reaches it or what it reaches, `graph_path`
+for how two things are connected, and `graph_remove_owner` to drop what a
+scratch render put there (door-written knowledge stays).
 
 On the command line the same store is reachable through
 `node dist/cli.js graph <verb> --project <dir>`. `seed` fills it from the
@@ -106,7 +108,7 @@ it into the graph; there is no second step to forget.
 
 ## Seeing it
 
-The **Graph** tab draws the whole project four ways (Specs 824–825), from one
+The **Graph** tab draws the whole project four ways, from one
 in-memory model:
 
 - **Force** — clusters by what actually calls what, so subsystems separate
